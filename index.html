@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logo & Tagline Guesser Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 60px 50px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 50px;
+            color: #FFE082;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-container {
+            background: white;
+            padding: 60px;
+            border-radius: 24px;
+            margin: 50px 0;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            min-height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .logo-container:hover {
+            transform: translateY(-2px);
+        }
+
+        .logo {
+            max-width: 200px;
+            max-height: 150px;
+            object-fit: contain;
+        }
+
+        .tagline {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #FFE082;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            margin: 50px 0;
+            padding: 40px 30px;
+            background: rgba(255, 224, 130, 0.08);
+            border-radius: 20px;
+            border-left: 6px solid #FFE082;
+            border-right: 6px solid transparent;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .tagline::before {
+            content: '"';
+            font-size: 4rem;
+            position: absolute;
+            left: 15px;
+            top: -10px;
+            opacity: 0.3;
+        }
+
+        .tagline::after {
+            content: '"';
+            font-size: 4rem;
+            position: absolute;
+            right: 15px;
+            bottom: -35px;
+            opacity: 0.3;
+        }
+
+        .answer {
+            display: none;
+            font-size: 2rem;
+            color: #4FFFB0;
+            font-weight: 700;
+            margin-top: 40px;
+            padding: 25px 35px;
+            background: rgba(79, 255, 176, 0.12);
+            border-radius: 20px;
+            border: 3px solid #4FFFB0;
+            backdrop-filter: blur(10px);
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .controls {
+            margin-top: 60px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 36px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            min-width: 160px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:nth-child(1) {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            box-shadow: 0 8px 32px rgba(78, 205, 196, 0.3);
+        }
+
+        button:nth-child(1):hover {
+            box-shadow: 0 12px 40px rgba(78, 205, 196, 0.4);
+        }
+
+        button:nth-child(2) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        }
+
+        button:nth-child(2):hover {
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        button:nth-child(3) {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            box-shadow: 0 8px 32px rgba(255, 107, 107, 0.3);
+        }
+
+        button:nth-child(3):hover {
+            box-shadow: 0 12px 40px rgba(255, 107, 107, 0.4);
+        }
+
+        .score, .progress {
+            position: absolute;
+            top: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .score {
+            right: 30px;
+            background: linear-gradient(135deg, rgba(79, 255, 176, 0.2) 0%, rgba(0, 255, 136, 0.2) 100%);
+            border-color: rgba(79, 255, 176, 0.3);
+        }
+
+        .progress {
+            left: 30px;
+            background: linear-gradient(135deg, rgba(255, 224, 130, 0.2) 0%, rgba(255, 193, 7, 0.2) 100%);
+            border-color: rgba(255, 224, 130, 0.3);
+        }
+
+        .game-mode {
+            margin: 40px 0;
+        }
+
+        .mode-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 15px 10px;
+            padding: 25px 45px;
+            font-size: 1.3rem;
+            min-width: 280px;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 50px rgba(102, 126, 234, 0.4);
+        }
+
+        .final-score {
+            font-size: 3.5rem;
+            color: #FFE082;
+            margin: 30px 0;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress" id="progress-indicator">Question <span id="current">1</span> of <span id="total">16</span></div>
+        <!-- <div class="score" id="score-indicator">Score: <span id="score">0</span></div> -->
+
+        <!-- Welcome Slide -->
+        <div class="slide active" id="slide-0">
+            <h1>🎯 Logo & Tagline Guesser Game</h1>
+            <div class="game-mode">
+                <h2>Choose Your Challenge!</h2>
+                <button class="mode-btn" onclick="startGame('logo')">🔍 Logo Guessing</button>
+                <button class="mode-btn" onclick="startGame('tagline')">💭 Tagline Guessing</button>
+                <!-- <button class="mode-btn" onclick="startGame('mixed')">🎲 Mixed Challenge</button> -->
+            </div>
+        </div>
+
+        <!-- Logo Questions -->
+        <div class="slide" id="slide-1">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/gucci.png" width="250" height="250">
+            </div>
+            <div class="answer">Gucci</div>
+        </div>
+
+        <div class="slide" id="slide-2">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+              <img src="assets/beats.png" width="250" height="250">
+            </div>
+            <div class="answer">Beats</div>
+        </div>
+
+        <div class="slide" id="slide-3">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+              <img src="assets/lufthansa.png" width="250" height="250">
+            </div>
+            <div class="answer">Lufthansa</div>
+        </div>
+
+        <div class="slide" id="slide-4">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/gatorade.png" width="250" height="250">
+            </div>
+            <div class="answer">Gatorade</div>
+        </div>
+
+        <div class="slide" id="slide-5">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/airjordan.png" width="250" height="250">
+            </div>
+            <div class="answer">Air Jordan</div>
+        </div>
+        
+        <div class="slide" id="slide-6">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/att.png" width="250" height="250">
+            </div>
+            <div class="answer">AT&T</div>
+        </div>
+
+        <div class="slide" id="slide-7">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/bacardi.png" width="250" height="250">
+            </div>
+            <div class="answer">Bacardi</div>
+        </div>
+
+        <div class="slide" id="slide-8">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/harleydavidson.png" width="250" height="250">
+            </div>
+            <div class="answer">Harley Davidson</div>
+        </div>
+
+        <div class="slide" id="slide-9">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/itunes.png" width="250" height="250">
+            </div>
+            <div class="answer">iTunes</div>
+        </div>
+
+        <div class="slide" id="slide-10">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/lacoste.png" width="250" height="250">
+            </div>
+            <div class="answer">Lacoste</div>
+        </div>
+
+        <div class="slide" id="slide-11">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/lipton.png" width="250" height="250">
+            </div>
+            <div class="answer">Lipton</div>
+        </div>
+
+        <div class="slide" id="slide-12">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/netbenefits.png" width="250" height="250">
+            </div>
+            <div class="answer">Fidelity Netbenefits</div>
+        </div>
+
+        <div class="slide" id="slide-13">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/newbalance.png" width="250" height="250">
+            </div>
+            <div class="answer">New Balance</div>
+        </div>
+
+        <div class="slide" id="slide-14">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/perplexity.png" width="400" height="250">
+            </div>
+            <div class="answer">Perplexity</div>
+        </div>
+
+        <div class="slide" id="slide-15">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/rolex.png" width="250" height="250">
+            </div>
+            <div class="answer">Rolex</div>
+        </div>
+
+        <div class="slide" id="slide-16">
+            <h2>Guess the Brand!</h2>
+            <div class="logo-container">
+                <img src="assets/snickers.png" width="500" height="250">
+            </div>
+            <div class="answer">Snickers</div>
+        </div>
+
+        <!-- Tagline Questions -->
+        <div class="slide" id="slide-17">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"Think Different"</div>
+            <div class="answer">Apple</div>
+        </div>
+
+        <div class="slide" id="slide-18">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"Connecting People"</div>
+            <div class="answer">Nokia</div>
+        </div>
+
+        <div class="slide" id="slide-19">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"Impossible Is Nothing -> You've Got This"</div>
+            <div class="answer">Adidas</div>
+        </div>
+
+        <div class="slide" id="slide-20">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"Trusted by Generations"</div>
+            <div class="answer">LIC (Life Insurance Corporation)</div>
+        </div>
+
+        <!-- <div class="slide" id="slide-21">
+            <h2>Guess the Brand from Tagline!</h2>
+            <div class="tagline">"Taste the Thunder"</div>
+            <div class="answer">Thums Up</div>
+        </div> -->
+
+        <div class="slide" id="slide-21">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"The Banker to Every Indian"</div>
+            <div class="answer">State Bank of India (SBI)</div>
+        </div>
+
+        <div class="slide" id="slide-22">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"Just Do It"</div>
+            <div class="answer">Nike</div>
+        </div>
+
+        <div class="slide" id="slide-23">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"I'm Lovin' It"</div>
+            <div class="answer">McDonald's</div>
+        </div>
+
+        <!-- <div class="slide" id="slide-25">
+            <h2>Guess the Brand from Tagline!</h2>
+            <div class="tagline">"Have a Break, Have a Kit Kat"</div>
+            <div class="answer">Kit Kat</div>
+        </div> -->
+
+        <!-- <div class="slide" id="slide-26">
+            <h2>Guess the Brand from Tagline!</h2>
+            <div class="tagline">"The Ultimate Driving Machine"</div>
+            <div class="answer">BMW</div>
+        </div> -->
+
+        <div class="slide" id="slide-24">
+            <h3>Guess the Brand from Tagline!</h3>
+            <div class="tagline">"Because You're Worth It"</div>
+            <div class="answer">L'Oréal</div>
+        </div>
+
+        <!-- <div class="slide" id="slide-25">
+            <h2>Guess the Brand from Tagline!</h2>
+            <div class="tagline">"Open Happiness"</div>
+            <div class="answer">Coca-Cola</div>
+        </div> -->
+
+        <!-- Final Score -->
+        <div class="slide" id="slide-final">
+            <h1>🎉 Game Complete!</h1>
+            <!-- <div class="final-score" id="final-score">Your Score: 0/16</div> -->
+            <p style="font-size: 1.3rem; margin: 20px 0;">Thanks for playing!</p>
+            <button onclick="restartGame()">Play Again</button>
+        </div>
+
+        <div class="controls" id="game-controls">
+            <button onclick="showAnswer()">Show Answer</button>
+            <button onclick="nextSlide()">Next Question</button>
+            <button onclick="prevSlide()">Previous</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        let score = 0;
+        let gameMode = 'mixed';
+        let gameQuestions = [];
+
+        const logoQuestions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+        const taglineQuestions = [17, 18, 19, 20, 21, 22, 23, 24];
+        const allQuestions = [...logoQuestions, ...taglineQuestions];
+
+        function startGame(mode) {
+            gameMode = mode;
+            score = 0;
+            
+            switch(mode) {
+                case 'logo':
+                    gameQuestions = [...logoQuestions];
+                    break;
+                case 'tagline':
+                    gameQuestions = [...taglineQuestions];
+                    break;
+                case 'mixed':
+                    gameQuestions = [...allQuestions];
+                    break;
+            }
+            
+            // Shuffle questions
+            for (let i = gameQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameQuestions[i], gameQuestions[j]] = [gameQuestions[j], gameQuestions[i]];
+            }
+            
+            currentSlide = 1;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+            
+            // Hide progress, score and controls on welcome screen
+            const progressIndicator = document.getElementById('progress-indicator');
+            // const scoreIndicator = document.getElementById('score-indicator');
+            const gameControls = document.getElementById('game-controls');
+            
+            if (currentSlide === 0) {
+                document.getElementById('slide-0').classList.add('active');
+                progressIndicator.style.display = 'none';
+                // scoreIndicator.style.display = 'none';
+                gameControls.style.display = 'none';
+            } else {
+                progressIndicator.style.display = 'block';
+                // scoreIndicator.style.display = 'block';
+                gameControls.style.display = 'flex';
+                
+                if (currentSlide > gameQuestions.length) {
+                    document.getElementById('slide-final').classList.add('active');
+                    // document.getElementById('final-score').textContent = `Your Score: ${score}/${gameQuestions.length}`;
+                    gameControls.style.display = 'none'; // Hide controls on final screen too
+                } else {
+                    const questionIndex = gameQuestions[currentSlide - 1];
+                    document.getElementById(`slide-${questionIndex}`).classList.add('active');
+                }
+            }
+            
+            document.getElementById('current').textContent = Math.min(currentSlide, gameQuestions.length);
+            document.getElementById('total').textContent = gameQuestions.length;
+            document.getElementById('score').textContent = score;
+        }
+
+        function nextSlide() {
+            if (currentSlide === 0) return;
+            
+            if (currentSlide > gameQuestions.length) {
+                restartGame();
+                return;
+            }
+            
+            // Hide current answer
+            const questionIndex = gameQuestions[currentSlide - 1];
+            const currentAnswer = document.querySelector(`#slide-${questionIndex} .answer`);
+            if (currentAnswer) currentAnswer.style.display = 'none';
+            
+            currentSlide++;
+            updateDisplay();
+        }
+
+        function prevSlide() {
+            if (currentSlide <= 1) return;
+            
+            // Hide current answer
+            if (currentSlide <= gameQuestions.length) {
+                const questionIndex = gameQuestions[currentSlide - 1];
+                const currentAnswer = document.querySelector(`#slide-${questionIndex} .answer`);
+                if (currentAnswer) currentAnswer.style.display = 'none';
+            }
+            
+            currentSlide--;
+            updateDisplay();
+        }
+
+        function showAnswer() {
+            if (currentSlide === 0 || currentSlide > gameQuestions.length) return;
+            
+            const questionIndex = gameQuestions[currentSlide - 1];
+            const answer = document.querySelector(`#slide-${questionIndex} .answer`);
+            
+            // Only show answer if it's currently hidden, and only count score once
+            if (answer && answer.style.display !== 'block') {
+                answer.style.display = 'block';
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+        }
+
+        function restartGame() {
+            currentSlide = 0;
+            score = 0;
+            gameQuestions = [];
+            updateDisplay();
+        }
+
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+</html>
